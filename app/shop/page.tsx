@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { Suspense, useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -20,6 +20,14 @@ const priceRanges = [
 ];
 
 export default function ShopPage() {
+  return (
+    <Suspense fallback={<ShopPageFallback />}>
+      <ShopPageContent />
+    </Suspense>
+  );
+}
+
+function ShopPageContent() {
   const searchParams = useSearchParams();
   const initialType = searchParams.get('type') as typeof productTypes[number] | null;
   
@@ -234,6 +242,10 @@ export default function ShopPage() {
       </section>
     </div>
   );
+}
+
+function ShopPageFallback() {
+  return <div className="min-h-screen pt-20" />;
 }
 
 function ProductCard({
