@@ -1,14 +1,34 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { Menu, X, ShoppingBag } from 'lucide-react';
+import { CircleUserRound, LogOut, Menu, X, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/components/cart-provider';
 import { CartDrawer } from '@/components/cart-drawer';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
+type SessionUser = {
+  userId: string;
+  mobile: string;
+  age: number;
+  address: string;
+};
 
 export function Navbar() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const { totalItems, setIsOpen } = useCart();
 
   useEffect(() => {
@@ -18,6 +38,33 @@ export function Navbar() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    const loadSession = async () => {
+      try {
+        const response = await fetch('/api/auth/session', {
+          cache: 'no-store',
+        });
+        const data = await response.json();
+        setUser(data.user);
+      } catch {
+        setUser(null);
+      }
+    };
+
+    void loadSession();
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+    });
+    setUser(null);
+    router.push('/');
+    router.refresh();
+  };
+
+  const userInitial = user?.mobile.slice(-1) ?? 'U';
 
   return (
     <>
@@ -61,6 +108,49 @@ export function Navbar() {
 
             {/* Cart & Mobile Menu */}
             <div className="flex items-center gap-4">
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      className="rounded-full text-foreground hover:text-primary transition-colors"
+                      aria-label="Open profile menu"
+                    >
+                      <Avatar className="size-9 border border-border">
+                        <AvatarFallback className="bg-card text-foreground">
+                          {userInitial}
+                        </AvatarFallback>
+                      </Avatar>
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-72 bg-card border-border">
+                    <DropdownMenuLabel className="space-y-1">
+                      <p className="text-foreground font-medium">Signed In</p>
+                      <p className="text-xs text-muted-foreground font-normal">{user.mobile}</p>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <div className="px-2 py-2 text-sm space-y-1">
+                      <p className="text-foreground">Age: <span className="text-muted-foreground">{user.age}</span></p>
+                      <p className="text-foreground break-words">
+                        Address: <span className="text-muted-foreground">{user.address}</span>
+                      </p>
+                    </div>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} variant="destructive">
+                      <LogOut className="h-4 w-4" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Link
+                  href="/auth"
+                  className="hidden md:flex items-center gap-2 text-sm tracking-widest uppercase text-muted-foreground hover:text-primary transition-colors duration-300"
+                >
+                  <CircleUserRound className="h-4 w-4" />
+                  Auth
+                </Link>
+              )}
+
               <button
                 onClick={() => setIsOpen(true)}
                 className="relative p-2 text-foreground hover:text-primary transition-colors"
@@ -117,6 +207,32 @@ export function Navbar() {
               >
                 Contact
               </Link>
+              {user ? (
+                <>
+                  <div className="rounded-lg border border-border bg-card p-4 space-y-1">
+                    <p className="text-sm text-foreground">{user.mobile}</p>
+                    <p className="text-sm text-muted-foreground">Age: {user.age}</p>
+                    <p className="text-sm text-muted-foreground break-words">{user.address}</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      void handleLogout();
+                    }}
+                    className="text-sm tracking-widest uppercase text-destructive hover:text-destructive/80 transition-colors text-left"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href="/auth"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-sm tracking-widest uppercase text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Auth
+                </Link>
+              )}
             </div>
           </div>
         </nav>

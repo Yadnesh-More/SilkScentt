@@ -31,16 +31,48 @@ const contactInfo = [
 export default function ContactPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    setIsLoading(false);
-    setIsSubmitted(true);
+    setErrorMessage('');
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    const payload = {
+      firstName: String(formData.get('firstName') || ''),
+      lastName: String(formData.get('lastName') || ''),
+      email: String(formData.get('email') || ''),
+      subject: String(formData.get('subject') || ''),
+      message: String(formData.get('message') || ''),
+    };
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send message.');
+      }
+
+      setIsSubmitted(true);
+      form.reset();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Failed to send message.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -149,7 +181,10 @@ export default function ContactPage() {
                       hours.
                     </p>
                     <Button
-                      onClick={() => setIsSubmitted(false)}
+                      onClick={() => {
+                        setIsSubmitted(false);
+                        setErrorMessage('');
+                      }}
                       variant="outline"
                       className="border-primary text-primary"
                     >
@@ -258,6 +293,9 @@ export default function ContactPage() {
                         </span>
                       )}
                     </Button>
+                    {errorMessage && (
+                      <p className="text-sm text-destructive">{errorMessage}</p>
+                    )}
                   </form>
                 )}
               </div>
