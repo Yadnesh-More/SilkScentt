@@ -27,6 +27,8 @@ function calculateAge(dob: string) {
 
 export default function AuthPage() {
   const router = useRouter();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [mobile, setMobile] = useState('');
   const [otp, setOtp] = useState('');
   const [mockOtp, setMockOtp] = useState('');
@@ -91,6 +93,16 @@ export default function AuthPage() {
       return;
     }
 
+    if (!name.trim()) {
+      setSubmitMessage('Name is required.');
+      return;
+    }
+
+    if (!email.trim()) {
+      setSubmitMessage('Email is required.');
+      return;
+    }
+
     if (!passwordsMatch) {
       setSubmitMessage('Passwords do not match.');
       return;
@@ -115,6 +127,8 @@ export default function AuthPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          name,
+          email,
           mobile,
           dob,
           age: Number(age),
@@ -149,7 +163,7 @@ export default function AuthPage() {
             transition={{ duration: 0.6 }}
           >
             <p className="text-sm tracking-widest uppercase text-primary mb-4">Secure Access</p>
-            <h1 className="font-serif text-4xl md:text-5xl text-foreground">Authentication</h1>
+            <h1 className="font-serif text-4xl md:text-5xl text-foreground">Create Account</h1>
             <p className="mt-6 text-muted-foreground">
               Verify mobile with OTP, complete profile details, and create your password.
             </p>
@@ -166,6 +180,38 @@ export default function AuthPage() {
             className="bg-card border border-border rounded-xl p-8 lg:p-10"
           >
             <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid sm:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label htmlFor="name" className="text-sm text-muted-foreground">
+                    Full Name
+                  </label>
+                  <Input
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    className="bg-background border-border h-12"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="email" className="text-sm text-muted-foreground">
+                    Email Address
+                  </label>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    className="bg-background border-border h-12"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <label htmlFor="mobile" className="text-sm text-muted-foreground">
                   Mobile Number
@@ -328,6 +374,16 @@ export default function AuthPage() {
                 </p>
               )}
             </form>
+
+            <p className="text-sm text-muted-foreground text-center mt-4">
+              Already have an account?{' '}
+              <a
+                href="/login"
+                className="text-primary hover:text-primary/80 underline underline-offset-4"
+              >
+                Login
+              </a>
+            </p>
           </motion.div>
         </div>
       </section>

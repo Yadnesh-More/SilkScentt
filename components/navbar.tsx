@@ -18,6 +18,8 @@ import {
 
 type SessionUser = {
   userId: string;
+  name: string;
+  email: string;
   mobile: string;
   age: number;
   address: string;
@@ -64,7 +66,7 @@ export function Navbar() {
     router.refresh();
   };
 
-  const userInitial = user?.mobile.slice(-1) ?? 'U';
+  const userInitial = user?.name.charAt(0).toUpperCase() ?? 'U';
 
   return (
     <>
@@ -124,11 +126,12 @@ export function Navbar() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-72 bg-card border-border">
                     <DropdownMenuLabel className="space-y-1">
-                      <p className="text-foreground font-medium">Signed In</p>
-                      <p className="text-xs text-muted-foreground font-normal">{user.mobile}</p>
+                      <p className="text-foreground font-medium">{user.name}</p>
+                      <p className="text-xs text-muted-foreground font-normal">{user.email}</p>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <div className="px-2 py-2 text-sm space-y-1">
+                      <p className="text-foreground">Mobile: <span className="text-muted-foreground">{user.mobile}</span></p>
                       <p className="text-foreground">Age: <span className="text-muted-foreground">{user.age}</span></p>
                       <p className="text-foreground break-words">
                         Address: <span className="text-muted-foreground">{user.address}</span>
@@ -210,7 +213,9 @@ export function Navbar() {
               {user ? (
                 <>
                   <div className="rounded-lg border border-border bg-card p-4 space-y-1">
-                    <p className="text-sm text-foreground">{user.mobile}</p>
+                    <p className="text-sm text-foreground">{user.name}</p>
+                    <p className="text-sm text-muted-foreground break-words">{user.email}</p>
+                    <p className="text-sm text-muted-foreground">{user.mobile}</p>
                     <p className="text-sm text-muted-foreground">Age: {user.age}</p>
                     <p className="text-sm text-muted-foreground break-words">{user.address}</p>
                   </div>

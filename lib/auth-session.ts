@@ -5,6 +5,8 @@ export const SESSION_COOKIE_NAME = 'silkscent_session';
 
 export type SessionUser = {
   userId: string;
+  name: string;
+  email: string;
   mobile: string;
   age: number;
   address: string;

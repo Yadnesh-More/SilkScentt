@@ -8,6 +8,8 @@ const DB_NAME = process.env.MONGODB_DB_NAME || 'silkscent';
 const COLLECTION_NAME = 'users';
 
 type RegisterPayload = {
+  name: string;
+  email: string;
   mobile: string;
   dob: string;
   age: number;
@@ -24,6 +26,8 @@ function hashPassword(password: string) {
 
 function isValidPayload(payload: RegisterPayload) {
   return (
+    payload.name.trim().length > 0 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) &&
     /^\d{10}$/.test(payload.mobile) &&
     typeof payload.age === 'number' &&
     payload.age >= 0 &&
@@ -49,8 +53,10 @@ export async function POST(req: Request) {
     const users = db.collection(COLLECTION_NAME);
 
     await users.createIndex({ mobile: 1 }, { unique: true });
+    await users.createIndex({ email: 1 }, { unique: true });
 
     const existingUser = await users.findOne({ mobile: payload.mobile });
+    const existingEmail = await users.findOne({ email: payload.email.trim().toLowerCase() });
 
     if (existingUser) {
       return NextResponse.json(
@@ -59,7 +65,16 @@ export async function POST(req: Request) {
       );
     }
 
+    if (existingEmail) {
+      return NextResponse.json(
+        { error: 'An account with this email already exists.' },
+        { status: 409 }
+      );
+    }
+
     const result = await users.insertOne({
+      name: payload.name.trim(),
+      email: payload.email.trim().toLowerCase(),
       mobile: payload.mobile,
       dob: payload.dob,
       age: payload.age,
@@ -78,6 +93,8 @@ export async function POST(req: Request) {
         success: true,
         user: {
           userId,
+          name: payload.name.trim(),
+          email: payload.email.trim().toLowerCase(),
           mobile: payload.mobile,
           age: payload.age,
           address: payload.address.trim(),
@@ -88,6 +105,8 @@ export async function POST(req: Request) {
 
     response.cookies.set(SESSION_COOKIE_NAME, createSessionToken({
       userId,
+      name: payload.name.trim(),
+      email: payload.email.trim().toLowerCase(),
       mobile: payload.mobile,
       age: payload.age,
       address: payload.address.trim(),
