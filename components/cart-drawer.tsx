@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
 import Image from 'next/image';
 import { useCart } from '@/components/cart-provider';
@@ -129,8 +130,13 @@ export function CartDrawer() {
               <p className="text-xs text-muted-foreground">
                 Shipping and taxes calculated at checkout
               </p>
-              <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-sm tracking-wider uppercase">
-                Checkout
+              <Button
+                asChild
+                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-sm tracking-wider uppercase"
+              >
+                <Link href="/checkout" onClick={() => setIsOpen(false)}>
+                  Checkout
+                </Link>
               </Button>
             </div>
           )}

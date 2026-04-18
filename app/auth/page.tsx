@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getSafeRedirectPath } from '@/lib/safe-redirect';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Smartphone, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -144,7 +145,12 @@ export default function AuthPage() {
         throw new Error(data.error || 'Failed to create account.');
       }
 
-      router.push('/');
+      const next = getSafeRedirectPath(
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('redirect')
+          : null
+      );
+      router.push(next);
       router.refresh();
     } catch (error) {
       setSubmitMessage(

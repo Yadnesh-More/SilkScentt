@@ -1,19 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { LockKeyhole, Smartphone } from 'lucide-react';
+import { Loader2, LockKeyhole, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { getSafeRedirectPath } from '@/lib/safe-redirect';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [mobile, setMobile] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const redirectParam = searchParams.get('redirect');
+  const signupHref =
+    redirectParam != null && redirectParam !== ''
+      ? `/auth?redirect=${encodeURIComponent(redirectParam)}`
+      : '/auth';
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,7 +49,7 @@ export default function LoginPage() {
         throw new Error(data.error || 'Failed to log in.');
       }
 
-      router.push('/');
+      router.push(getSafeRedirectPath(redirectParam));
       router.refresh();
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Failed to log in.');
@@ -140,7 +148,7 @@ export default function LoginPage() {
             <p className="text-sm text-muted-foreground text-center">
               Don&apos;t have an account?{' '}
               <Link
-                href="/auth"
+                href={signupHref}
                 className="text-primary hover:text-primary/80 underline underline-offset-4"
               >
                 Sign up
@@ -153,3 +161,16 @@ export default function LoginPage() {
   );
 }
 
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen pt-20 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
+  );
+}

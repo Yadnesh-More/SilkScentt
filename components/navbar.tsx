@@ -138,6 +138,12 @@ export function Navbar() {
                       </p>
                     </div>
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/orders" className="cursor-pointer">
+                        Placed orders
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout} variant="destructive">
                       <LogOut className="h-4 w-4" />
                       Logout
@@ -210,6 +216,15 @@ export function Navbar() {
               >
                 Contact
               </Link>
+              {user && (
+                <Link
+                  href="/orders"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-sm tracking-widest uppercase text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Placed orders
+                </Link>
+              )}
               {user ? (
                 <>
                   <div className="rounded-lg border border-border bg-card p-4 space-y-1">
